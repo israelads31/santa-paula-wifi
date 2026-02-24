@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Wi‑Fi grátis • Santa Paula</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      margin: 0; padding: 24px;
+      display: grid; place-items: center;
+      min-height: 100vh;
+      background: radial-gradient(1200px 600px at 50% 20%, rgba(120,120,255,.18), transparent 60%),
+                  radial-gradient(1200px 600px at 50% 90%, rgba(120,255,200,.14), transparent 60%);
+    }
+    .card {
+      width: min(720px, 92vw);
+      padding: 22px 22px 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(127,127,127,.25);
+      background: rgba(255,255,255,.7);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.10);
+    }
+    @media (prefers-color-scheme: dark) {
+      .card { background: rgba(20,20,20,.55); }
+    }
+    h1 { font-size: 18px; margin: 0 0 14px; opacity: .9; }
+    blockquote {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.35;
+      padding-left: 14px;
+      border-left: 4px solid rgba(127,127,127,.35);
+    }
+    .meta {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      opacity: .75;
+      flex-wrap: wrap;
+    }
+    button {
+      appearance: none;
+      border: 1px solid rgba(127,127,127,.35);
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .row { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>😄 Não era Wi‑Fi… era uma frase da Santa Paula</h1>
+    <blockquote id="frase"></blockquote>
+
+    <div class="row">
+      <button id="outra">Ver outra</button>
+      <button id="copiar">Copiar</button>
+    </div>
+
+    <div class="meta">
+      <span id="id"></span>
+      <span><a href="#" id="link">Link desta frase</a></span>
+    </div>
+  </main>
+
+<script>
+const FRASES = ["Estamos nas mãos de Deus, estamos muito bem. 607,6", "Ponha nas mãos de Deus tudo que te angustia e a oprime e deixe-lhe a Ele todo o cuidado. 264,1", "Não se afadigue, esteja tranquila, tranquila nas mãos de Deus, nosso bom Pai, que tudo pode e só quer o nosso maior bem. 232,3", "Deus conhece nossas necessidades e não quer senão o nosso maior bem: deixemo-lo agir. 375,4", "Só Deus conhece o futuro, por isso estamos tranquilas nas suas santas mãos. 449,6", "Faça o que puder e depois deixe a Deus o cuidado de todas... 794,2", "Se aprendêssemos, de uma vez para sempre, a entregar-nos a Deus, como viveríamos tranquilas. 279,2", "É necessário inclinar a fronte perante as adoráveis disposições de Deus: tudo quanto dispõe é para nosso bem. 37,2", "Coragem!...Continuai a servir alegremente o Senhor. 790,2", "Coragem! Repito, e grande alegria. Deus está convosco, nada vos pode faltar. 273,10", "Esteja alegre e procure que todas estejam alegres e bem unidas em santa caridade. 804,2", "Recomendo-lhe calorosamente que esteja muito alegre, tenha muitíssima coragem e reze muito, muito. 311,5", "Amai muito a Jesus, e este amor vos fará voar no caminho da santidade. 789,8", "Por Amor do nosso Amor tudo deveria parecer pouco. 11,6", "Tenha coragem, apoiando-se em Deus. Por nós nada podemos fazer de bom, mas com Deus podemos fazer tudo. 409,4", "Do coração não nos podem tirar Deus, e com Deus nunca seremos pobres, nem estaremos sós, nem abandonados. 638,6", "Como é bela a caridade! E felizes mil vezes os corações que a possuem. 357,8", "Como é bela a verdadeira caridade! ...Peço ao Espirito Santo que a infunda nos nossos corações. 826,1", "Oh, como Deus é bom! Correspondamos a este excesso de amor. 314,5;352,2", "A firmeza seja sempre temperada com a suavidade nos modos e nas palavras. 801,14", "Tenhamos paciência em todas as coisas e muita prudência e suavidade. 131,8", "Nunca duvide da Divina Misericórdia. 484,4", "Reze muito, caminhe sempre na presença de Deus e em Deus ponha toda sua confiança. 318,2", "Com a oração tudo se obtém e tudo se vence. 331,5"];
+
+function getParam(name) {
+  const url = new URL(window.location.href);
+  return url.searchParams.get(name);
+}
+
+function pickPhrase(n) {
+  // n é 1..N. Se não vier, escolhe aleatória.
+  const total = FRASES.length;
+  let idx = Number(n) - 1;
+  if (!Number.isInteger(idx) || idx < 0 || idx >= total) {
+    idx = Math.floor(Math.random() * total);
+  }
+  const frase = FRASES[idx];
+  document.getElementById("frase").textContent = frase;
+  document.getElementById("id").textContent = `Frase #${idx+1} de ${total}`;
+  const url = new URL(window.location.href);
+  url.searchParams.set("n", String(idx+1));
+  document.getElementById("link").href = url.toString();
+  document.getElementById("link").textContent = "Abrir esta frase novamente";
+  return frase;
+}
+
+let current = pickPhrase(getParam("n"));
+
+document.getElementById("outra").addEventListener("click", () => {
+  // remove o n para vir aleatória
+  const url = new URL(window.location.href);
+  url.searchParams.delete("n");
+  window.history.replaceState({}, "", url.toString());
+  current = pickPhrase(null);
+});
+
+document.getElementById("copiar").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(current);
+    document.getElementById("copiar").textContent = "Copiado ✓";
+    setTimeout(() => document.getElementById("copiar").textContent = "Copiar", 1200);
+  } catch (e) {
+    alert("Não consegui copiar automaticamente. Selecione a frase e copie manualmente.");
+  }
+});
+</script>
+</body>
+</html>
